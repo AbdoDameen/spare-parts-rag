@@ -1,0 +1,35 @@
+# Spare Parts RAG — Configuration
+# Point this at your Excel files and tell the system which columns map where.
+
+ingestion:
+  # Directory containing your spare parts Excel files
+  source_dir: "/home/abdodameen/rag"
+
+  # Column name detection — the system auto-detects based on keywords.
+  # Override per-file mappings here if auto-detection misses.
+  # Key = filename pattern (glob), Value = column mapping
+  column_mappings:
+    # Default mapping applies to files without a specific match
+    default:
+      part_number: ~    # Auto-detect: looks for "no", "code", "part", "sku", "number"
+      description: ~    # Auto-detect: looks for "description", "name", "material"
+      quantity: ~       # Auto-detect: looks for "qty", "quantity"
+      model: ~          # Auto-detect: tries filename first, then columns like "model"
+
+    # Example: override for a specific file
+    # "Pizza_Prep_Stand*.xlsx":
+    #   part_number: " Part Number "
+    #   description: "Description "
+    #   quantity: "Quantity "
+
+embedding:
+  model: "all-MiniLM-L6-v2"  # sentence-transformers model (lightweight, good-enough)
+  device: "cpu"               # or "cuda" if you have a GPU
+
+vector_store:
+  persist_dir: "chroma_db"
+  collection_name: "spare_parts"
+
+query:
+  top_k: 10                  # Number of similar results to retrieve
+  min_score: 0.3             # Minimum similarity score to show results
